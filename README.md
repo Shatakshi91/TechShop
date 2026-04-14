@@ -27,7 +27,7 @@ cd frontend && npm install && npm run dev  # http://localhost:5173
 | Key | Value |
 |-----|-------|
 | `MONGODB_URL` | MongoDB Atlas URI |
-| `JWT_SECRET` | `Jaydeep@12345` |
+| `JWT_SECRET` | `Shatakshi@12345` |
 | `CLOUDINARY_CLOUD_NAME` | `dqm0zyrdx` |
 | `CLOUDINARY_API_KEY` | `678241749286879` |
 | `CLOUDINARY_API_SECRET` | your secret |
