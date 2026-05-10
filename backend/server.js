@@ -1,16 +1,16 @@
-const express  = require('express');
+const express = require('express');
 const mongoose = require('mongoose');
-const cors     = require('cors');
-const dotenv   = require('dotenv');
+const cors = require('cors');
+const dotenv = require('dotenv');
 
 dotenv.config();
 
 const app = express();
 
-// ─── Stripe Webhook (raw body BEFORE express.json) ───────────────────────────
+// Stripe webhook needs the raw body before express.json.
 app.use('/api/webhook', express.raw({ type: 'application/json' }), require('./routes/webhookRoutes'));
 
-// ─── Middleware ───────────────────────────────────────────────────────────────
+// Middleware
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
@@ -33,19 +33,19 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 
-// ─── Routes ───────────────────────────────────────────────────────────────────
-app.use('/api/auth',     require('./routes/authRoutes'));
+// Routes
+app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/products', require('./routes/productRoutes'));
-app.use('/api/orders',   require('./routes/orderRoutes'));
-app.use('/api/cart',     require('./routes/cartRoutes'));
+app.use('/api/orders', require('./routes/orderRoutes'));
+app.use('/api/cart', require('./routes/cartRoutes'));
 app.use('/api/wishlist', require('./routes/wishlistRoutes'));
-app.use('/api/payment',  require('./routes/paymentRoutes'));
-app.use('/api/seller',   require('./routes/sellerRoutes'));
-app.use('/api/user',     require('./routes/userRoutes'));
+app.use('/api/payment', require('./routes/paymentRoutes'));
+app.use('/api/seller', require('./routes/sellerRoutes'));
+app.use('/api/user', require('./routes/userRoutes'));
 
-app.get('/', (req, res) => res.json({ message: '⚡ TechShop API is running!' }));
+app.get('/', (req, res) => res.json({ message: 'TechShop API is running' }));
 
-// ─── Global Error Handler ─────────────────────────────────────────────────────
+// Global error handler
 app.use((err, req, res, next) => {
   const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
   res.status(statusCode).json({
@@ -55,15 +55,15 @@ app.use((err, req, res, next) => {
   });
 });
 
-// ─── Connect DB & Start ───────────────────────────────────────────────────────
+// Connect DB and start server
 mongoose
   .connect(process.env.MONGODB_URL)
   .then(() => {
-    console.log('✅ MongoDB Connected');
+    console.log('MongoDB connected');
     const PORT = process.env.PORT || 5000;
-    app.listen(PORT, () => console.log(`🚀 TechShop server running on port ${PORT}`));
+    app.listen(PORT, () => console.log(`TechShop server running on port ${PORT}`));
   })
   .catch((err) => {
-    console.error('❌ MongoDB Error:', err.message);
+    console.error('MongoDB error:', err.message);
     process.exit(1);
   });
