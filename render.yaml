@@ -1,5 +1,5 @@
 services:
-  # ── Backend API ─────────────────────────────────────────────────
+  # Backend API
   - type: web
     name: techshop-backend
     runtime: node
@@ -21,11 +21,13 @@ services:
         sync: false
       - key: STRIPE_SECRET_KEY
         sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
       - key: CLIENT_URL
         sync: false
     healthCheckPath: /
 
-  # ── Frontend Static Site ─────────────────────────────────────────
+  # Frontend Static Site
   - type: web
     name: techshop-frontend
     runtime: static

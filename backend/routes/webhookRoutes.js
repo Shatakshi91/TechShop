@@ -2,7 +2,14 @@ const express = require('express');
 const router  = express.Router();
 const Stripe  = require('stripe');
 const Order   = require('../models/Order');
-const stripe  = Stripe(process.env.STRIPE_SECRET_KEY);
+const { getRequiredEnv } = require('../config/env');
+
+let stripe;
+
+const getStripe = () => {
+  if (!stripe) stripe = Stripe(getRequiredEnv('STRIPE_SECRET_KEY'));
+  return stripe;
+};
 
 router.post('/', async (req, res) => {
   const sig    = req.headers['stripe-signature'];
@@ -10,7 +17,7 @@ router.post('/', async (req, res) => {
   if (!secret) return res.json({ received: true });
   let event;
   try {
-    event = stripe.webhooks.constructEvent(req.body, sig, secret);
+    event = getStripe().webhooks.constructEvent(req.body, sig, secret);
   } catch (err) {
     return res.status(400).json({ message: `Webhook error: ${err.message}` });
   }

@@ -1,71 +1,127 @@
-# ⚡ TechShop – Full-Stack MERN E-Commerce
+# TechShop - Full-Stack MERN E-Commerce
 
-Premium tech gadgets store built with the MERN stack. Dark navy + electric cyan theme.
+TechShop is a full-stack ecommerce app for tech products. The project is split into an Express/MongoDB API and a Vite/React frontend.
 
----
+## Project Structure
 
-## 🚀 Quick Start
-
-```bash
-# Backend
-cd backend && npm install && npm run dev   # http://localhost:5000
-
-# Frontend (new terminal)
-cd frontend && npm install && npm run dev  # http://localhost:5173
+```text
+TechShop/
+  backend/              Express API, MongoDB models, route controllers
+    config/             Cloudinary and environment helpers
+    controllers/        Request handlers grouped by domain
+    middleware/         Auth and role guards
+    models/             Mongoose schemas
+    routes/             API route definitions
+    utils/              Shared backend helpers
+  frontend/             React app built with Vite
+    src/components/     Reusable UI components
+    src/pages/          Buyer, seller, auth, and product pages
+    src/store/          Zustand state
+    src/utils/          API client helpers
 ```
 
----
+## Local Setup
 
-## 🌐 Deploy on Render (Backend)
+1. Install backend dependencies:
 
-1. New **Web Service** → connect GitHub repo
-2. **Root Directory:** `backend`
-3. **Build Command:** `npm install`
-4. **Start Command:** `npm start`
-5. Environment Variables:
+```bash
+cd backend
+npm install
+```
 
-| Key | Value |
-|-----|-------|
-| `MONGODB_URL` | MongoDB Atlas URI |
-| `JWT_SECRET` | `Shatakshi@12345` |
-| `CLOUDINARY_CLOUD_NAME` | `dqm0zyrdx` |
-| `CLOUDINARY_API_KEY` | `678241749286879` |
-| `CLOUDINARY_API_SECRET` | your secret |
-| `STRIPE_SECRET_KEY` | your key |
-| `CLIENT_URL` | your Vercel frontend URL |
-| `NODE_ENV` | `production` |
+2. Create `backend/.env` from `backend/.env.example`.
 
----
+3. Install frontend dependencies:
 
-## 🌐 Deploy Frontend on Vercel
+```bash
+cd ../frontend
+npm install
+```
 
-1. New Project → import GitHub repo
-2. **Root Directory:** `frontend`
-3. **Build Command:** `npm run build`
-4. **Output Directory:** `dist`
-5. Environment Variables:
+4. Create `frontend/.env` from `frontend/.env.example`.
 
-| Key | Value |
-|-----|-------|
-| `VITE_API_URL` | `https://your-backend.onrender.com/api` |
-| `VITE_STRIPE_PK` | `pk_test_your_publishable_key` |
+5. Start both apps in separate terminals:
 
-The `vercel.json` handles React Router rewrites automatically.
+```bash
+# Backend API: http://localhost:5000
+cd backend
+npm run dev
 
----
+# Frontend: http://localhost:5173
+cd frontend
+npm run dev
+```
 
-## 📁 Tech Stack
+The Vite dev server proxies `/api` requests to `http://localhost:5000`.
 
-- **Frontend:** React 18, Vite, Tailwind CSS, Zustand, Axios, React Router, Stripe.js
-- **Backend:** Node.js, Express, MongoDB, Mongoose, JWT, bcryptjs, Cloudinary, Stripe
-- **Theme:** Dark navy (#060d3a) + Electric cyan (#06b6d4) + Violet (#8b5cf6)
+## Environment Variables
 
-## 🧪 Stripe Test Card
+Backend:
 
-`4242 4242 4242 4242` · Any future expiry · Any CVC
+| Key | Required | Notes |
+| --- | --- | --- |
+| `PORT` | No | Defaults to `5000` |
+| `NODE_ENV` | No | Use `production` in deployed environments |
+| `MONGODB_URL` | Yes | MongoDB connection string |
+| `JWT_SECRET` | Yes | Long random secret used for access tokens |
+| `CLOUDINARY_CLOUD_NAME` | Yes | Required for product image uploads |
+| `CLOUDINARY_API_KEY` | Yes | Required for product image uploads |
+| `CLOUDINARY_API_SECRET` | Yes | Required for product image uploads |
+| `STRIPE_SECRET_KEY` | Yes | Required for payment intents and webhooks |
+| `STRIPE_WEBHOOK_SECRET` | Recommended | Required to verify Stripe webhook signatures |
+| `CLIENT_URL` | No | Comma-separated allowed frontend origins |
 
----
+Frontend:
 
-## 📂 Categories
+| Key | Required | Notes |
+| --- | --- | --- |
+| `VITE_API_URL` | No | Defaults to `/api`; use deployed API URL in production |
+| `VITE_STRIPE_PK` | Yes | Stripe publishable key |
 
-Laptops · Smartphones · Tablets · Headphones · Cameras · Gaming · Smart Home · Accessories · Wearables · Others
+## Scripts
+
+From the repository root:
+
+```bash
+npm run install:all
+npm run dev:backend
+npm run dev:frontend
+npm run build
+npm start
+```
+
+Backend-only:
+
+```bash
+cd backend
+npm run dev
+npm start
+```
+
+Frontend-only:
+
+```bash
+cd frontend
+npm run dev
+npm run build
+npm run preview
+```
+
+## Deployment
+
+`render.yaml` defines both services for Render:
+
+- `techshop-backend`: Node web service from `backend/`
+- `techshop-frontend`: static site from `frontend/`
+
+For Vercel frontend deployment, use:
+
+- Root Directory: `frontend`
+- Build Command: `npm run build`
+- Output Directory: `dist`
+
+Set production environment variables in the deployment provider. Do not commit real secrets to the repository.
+
+## Test Payments
+
+Use Stripe test card `4242 4242 4242 4242` with any future expiry and any CVC.

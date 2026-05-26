@@ -1,5 +1,6 @@
 const jwt  = require('jsonwebtoken');
 const User = require('../models/User');
+const { getRequiredEnv } = require('../config/env');
 
 const protect = async (req, res, next) => {
   let token;
@@ -7,7 +8,7 @@ const protect = async (req, res, next) => {
   if (auth && auth.startsWith('Bearer ')) token = auth.split(' ')[1];
   if (!token) return res.status(401).json({ success: false, message: 'Not authorised – no token' });
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, getRequiredEnv('JWT_SECRET'));
     req.user = await User.findById(decoded.id).select('-password');
     if (!req.user) return res.status(401).json({ success: false, message: 'User not found' });
     next();

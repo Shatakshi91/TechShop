@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const { getClientOrigins, getRequiredEnv } = require('./config/env');
 
 dotenv.config();
 
@@ -14,11 +15,7 @@ app.use('/api/webhook', express.raw({ type: 'application/json' }), require('./ro
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-const allowedOrigins = [
-  process.env.CLIENT_URL || 'http://localhost:5173',
-  'http://localhost:5173',
-  'http://localhost:3000',
-];
+const allowedOrigins = getClientOrigins();
 
 app.use(cors({
   origin: (origin, callback) => {
@@ -57,7 +54,7 @@ app.use((err, req, res, next) => {
 
 // Connect DB and start server
 mongoose
-  .connect(process.env.MONGODB_URL)
+  .connect(getRequiredEnv('MONGODB_URL'))
   .then(() => {
     console.log('MongoDB connected');
     const PORT = process.env.PORT || 5000;
