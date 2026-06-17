@@ -31,7 +31,7 @@ export const useCartStore = create((set, get) => ({
   },
 
   clearCart: async () => {
-    try { await API.delete('/cart'); set({ cart: [] }) } catch {}
+    try { await API.delete('/cart/clear'); set({ cart: [] }) } catch {}
   },
 }))
 
