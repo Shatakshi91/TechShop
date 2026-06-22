@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { loadStripe } from '@stripe/stripe-js'
 import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js'
@@ -6,12 +6,13 @@ import { useCartStore } from '../../store/index'
 import useAuthStore from '../../store/authStore'
 import API from '../../utils/axios'
 import toast from 'react-hot-toast'
+import { PageLoader } from '../../components/common/Loader'
 import { FiTruck, FiCreditCard, FiCheck, FiZap } from 'react-icons/fi'
 
 const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PK || 'pk_test_placeholder')
 
 function Form() {
-  const { cart, clearCart } = useCartStore()
+  const { cart, clearCart, fetchCart, loading } = useCartStore()
   const { user }            = useAuthStore()
   const navigate            = useNavigate()
   const stripe              = useStripe()
@@ -20,11 +21,27 @@ function Form() {
   const [step,    setStep]    = useState(1)
   const [method,  setMethod]  = useState('COD')
   const [placing, setPlacing] = useState(false)
+  const [checkedCart, setCheckedCart] = useState(false)
   const [addr,    setAddr]    = useState({
     fullName: user?.name||'', phone: user?.phone||'',
     street: user?.address?.street||'', city: user?.address?.city||'',
     state: user?.address?.state||'', pincode: user?.address?.pincode||'', country:'India',
   })
+
+  useEffect(() => {
+    let active = true
+    fetchCart().finally(() => {
+      if (active) setCheckedCart(true)
+    })
+    return () => { active = false }
+  }, [fetchCart])
+
+  useEffect(() => {
+    if (checkedCart && !loading && cart.length === 0) {
+      toast.error('Your cart is empty')
+      navigate('/cart', { replace: true })
+    }
+  }, [cart.length, checkedCart, loading, navigate])
 
   const subtotal = cart.reduce((a,i) => a+(i.product?.price||0)*i.quantity, 0)
   const shipping = subtotal >= 999 ? 0 : 99
@@ -32,6 +49,16 @@ function Form() {
   const up = (k, v) => setAddr(a => ({ ...a, [k]: v }))
 
   const placeOrder = async () => {
+    if (cart.length === 0) {
+      toast.error('Your cart is empty')
+      navigate('/cart', { replace: true })
+      return
+    }
+    if (method === 'Stripe' && (!stripe || !elements)) {
+      toast.error('Payment form is still loading')
+      return
+    }
+
     setPlacing(true)
     try {
       const items = cart.map(i => ({ product: i.product._id, quantity: i.quantity }))
@@ -41,7 +68,7 @@ function Form() {
         await clearCart()
         navigate(`/orders/${res.data.order._id}`)
       } else {
-        const { data: { clientSecret, paymentIntentId } } = await API.post('/payment/create-intent', { amount: total })
+        const { data: { clientSecret } } = await API.post('/payment/create-intent', { amount: total })
         const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
           payment_method: { card: elements.getElement(CardElement) }
         })
@@ -56,6 +83,8 @@ function Form() {
   }
 
   const STEPS = ['Shipping Address', 'Payment']
+
+  if (!checkedCart || loading) return <PageLoader/>
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 page-enter">
@@ -154,7 +183,7 @@ function Form() {
               </label>
               <div className="flex gap-3 pt-2">
                 <button onClick={() => setStep(1)} className="btn-outline flex-1 py-3">← Back</button>
-                <button onClick={placeOrder} disabled={placing||!stripe} className="btn-primary flex-1 py-3 disabled:opacity-60">
+                <button onClick={placeOrder} disabled={placing || (method === 'Stripe' && !stripe)} className="btn-primary flex-1 py-3 disabled:opacity-60">
                   {placing ? 'Placing...' : <><FiZap size={15} className="inline mr-1"/>Place Order (₹{total.toLocaleString()})</>}
                 </button>
               </div>
