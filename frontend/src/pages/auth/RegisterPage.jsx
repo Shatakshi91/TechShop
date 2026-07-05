@@ -2,8 +2,14 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import useAuthStore from '../../store/authStore'
 import { FiUser, FiMail, FiLock, FiEye, FiEyeOff, FiShoppingCart, FiPackage, FiZap } from 'react-icons/fi'
+import useSEO from '../../hooks/useSEO'
 
 export default function RegisterPage() {
+  useSEO({
+    title: 'Register',
+    description: 'Create a TechShop buyer or seller account today.'
+  })
+
   const [form, setForm] = useState({ name:'', email:'', password:'', role:'buyer', shopName:'', shopDescription:'' })
   const [showPw, setShowPw] = useState(false)
   const { register, loading } = useAuthStore()

@@ -4,6 +4,7 @@ import { useProductStore } from '../store/index'
 import ProductCard from '../components/common/ProductCard'
 import { ProductSkeleton } from '../components/common/Loader'
 import { FiArrowRight, FiStar, FiTruck, FiShield, FiAward, FiZap, FiCpu, FiWifi } from 'react-icons/fi'
+import useSEO from '../hooks/useSEO'
 
 const CATEGORIES = [
   { name:'Laptops',     emoji:'💻', color:'from-blue-500/20 to-blue-600/10',    border:'border-blue-500/20'  },
@@ -25,6 +26,11 @@ const TESTIMONIALS = [
 
 export default function HomePage() {
   const { featured, bestSellers, fetchFeatured, fetchBestSellers, loading } = useProductStore()
+
+  useSEO({
+    title: 'Next-Gen Tech Gadgets',
+    description: 'Discover the latest laptops, smartphones, gaming gear & smart devices from top brands. Premium quality, unbeatable prices.'
+  })
 
   useEffect(() => { fetchFeatured(); fetchBestSellers() }, [])
 

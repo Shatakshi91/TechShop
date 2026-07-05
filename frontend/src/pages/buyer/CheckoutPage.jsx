@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import useSEO from '../../hooks/useSEO'
 import { loadStripe } from '@stripe/stripe-js'
 import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js'
 import { useCartStore } from '../../store/index'
@@ -223,5 +224,10 @@ function Form() {
 }
 
 export default function CheckoutPage() {
+  useSEO({
+    title: 'Checkout',
+    description: 'Complete your tech gadget purchase securely via Stripe on TechShop.'
+  })
+
   return <Elements stripe={stripePromise}><Form/></Elements>
 }

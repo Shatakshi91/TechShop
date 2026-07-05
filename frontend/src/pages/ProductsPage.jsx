@@ -4,6 +4,7 @@ import { useProductStore } from '../store/index'
 import ProductCard from '../components/common/ProductCard'
 import { ProductSkeleton } from '../components/common/Loader'
 import { FiSearch, FiFilter, FiX } from 'react-icons/fi'
+import useSEO from '../hooks/useSEO'
 
 const CATS    = ['All','Laptops','Smartphones','Tablets','Headphones','Cameras','Gaming','Smart Home','Accessories','Wearables','Others']
 const SORTS   = [
@@ -15,6 +16,11 @@ const SORTS   = [
 ]
 
 export default function ProductsPage() {
+  useSEO({
+    title: 'All Products',
+    description: 'Browse our full catalog of premium laptops, smartphones, tablets, and smart accessories.'
+  })
+
   const [params, setParams]   = useSearchParams()
   const { products, total, pages, loading, fetchProducts } = useProductStore()
   const [showFilters, setShowFilters] = useState(false)

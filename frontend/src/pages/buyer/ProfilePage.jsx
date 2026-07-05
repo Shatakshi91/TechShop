@@ -3,8 +3,14 @@ import useAuthStore from '../../store/authStore'
 import API from '../../utils/axios'
 import toast from 'react-hot-toast'
 import { FiSave, FiLock, FiZap } from 'react-icons/fi'
+import useSEO from '../../hooks/useSEO'
 
 export default function ProfilePage() {
+  useSEO({
+    title: 'My Profile',
+    description: 'View and update your TechShop account details.'
+  })
+
   const { user, updateUser } = useAuthStore()
   const [tab, setTab]     = useState('profile')
   const [saving, setSaving] = useState(false)

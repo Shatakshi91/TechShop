@@ -1,11 +1,16 @@
-// CartPage
 import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCartStore } from '../../store/index'
 import { PageLoader } from '../../components/common/Loader'
 import { FiMinus, FiPlus, FiTrash2, FiShoppingBag, FiArrowRight, FiZap } from 'react-icons/fi'
+import useSEO from '../../hooks/useSEO'
 
 export default function CartPage() {
+  useSEO({
+    title: 'Shopping Cart',
+    description: 'Review the items in your TechShop shopping cart and proceed to checkout.'
+  })
+
   const { cart, loading, fetchCart, updateQuantity, removeFromCart } = useCartStore()
   const navigate = useNavigate()
   useEffect(() => { fetchCart() }, [])

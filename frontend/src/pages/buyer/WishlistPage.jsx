@@ -3,8 +3,14 @@ import { Link } from 'react-router-dom'
 import { useWishlistStore, useCartStore } from '../../store/index'
 import { PageLoader } from '../../components/common/Loader'
 import { FiShoppingCart, FiTrash2, FiHeart } from 'react-icons/fi'
+import useSEO from '../../hooks/useSEO'
 
 export default function WishlistPage() {
+  useSEO({
+    title: 'Your Wishlist',
+    description: 'View and manage your favorite saved tech gadgets on TechShop.'
+  })
+
   const { wishlist, loading, fetchWishlist, toggleWishlist } = useWishlistStore()
   const { addToCart } = useCartStore()
   useEffect(() => { fetchWishlist() }, [])

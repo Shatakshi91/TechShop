@@ -2,8 +2,14 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import useAuthStore from '../../store/authStore'
 import { FiMail, FiLock, FiEye, FiEyeOff, FiZap } from 'react-icons/fi'
+import useSEO from '../../hooks/useSEO'
 
 export default function LoginPage() {
+  useSEO({
+    title: 'Login',
+    description: 'Sign in to your TechShop account to manage your orders, cart, and wishlist.'
+  })
+
   const [form, setForm]     = useState({ email:'', password:'' })
   const [showPw, setShowPw] = useState(false)
   const { login, loading }  = useAuthStore()

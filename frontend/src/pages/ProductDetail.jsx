@@ -8,10 +8,17 @@ import API from '../utils/axios'
 import toast from 'react-hot-toast'
 import { FiShoppingCart, FiHeart, FiTruck, FiShield, FiMinus, FiPlus, FiZap, FiAward } from 'react-icons/fi'
 import { FaHeart } from 'react-icons/fa'
+import useSEO from '../hooks/useSEO'
 
 export default function ProductDetail() {
   const { id } = useParams()
   const { product, loading, fetchProduct } = useProductStore()
+
+  useSEO({
+    title: product ? product.name : 'Loading Product...',
+    description: product ? product.description : 'Details for this premium gadget at TechShop.'
+  })
+
   const { addToCart }                       = useCartStore()
   const { toggleWishlist, isWishlisted, fetchWishlist } = useWishlistStore()
   const { user }                            = useAuthStore()
